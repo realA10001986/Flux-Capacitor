@@ -21,7 +21,7 @@ Features include
 - [Time Travel](#time-travel) sequence, triggered by button, [Time Circuits Display](https://circuitsetup.us/product/complete-time-circuits-display-kit/) (TCD) or via [Home Assistant](#home-assistant--mqtt)
 - [IR remote controlled](#ir-remote-control); can learn keys from third-party remote
 - [music player](#the-music-player): Play mp3 files located on an SD card
-- advanced network-accessible [Config Portal](#the-config-portal) for setup (http://flux.local)
+- advanced network-accessible [Web Portal](#the-web-portal) for setup (http://flux.local)
 - [wireless communication](#bttf-network-bttfn) with [Time Circuits Display](https://circuitsetup.us/product/complete-time-circuits-display-kit/); used for synchronized time travels, alarm, chase speed, night mode, fake power, remote control through TCD keypad and [remote controlling](#remote-controlling-the-tcds-keypad) the TCD keypad.
 - [Home Assistant](#home-assistant--mqtt) (MQTT) support
 - built-in OTA installer for firmware updates and audio files
@@ -49,17 +49,17 @@ For information on updating the firmware of your FC, see [here](#firmware-instal
 
 >Since the SD card on the control board is inaccessible after assembling the FC, I used a microSD extension (like [this one](https://www.amazon.com/Memory-Micro-SD-Female-Extension-Extender/dp/B09MS85FQ3/)), and mounted the slot through a hole in the bottom of my FC so that the SD card can be accessed at any time. See [here](Hardware.md).
 
-The second step is to establish access to the FC's configuration website ("Config Portal") in order to configure your FC:
+The second step is to establish access to the FC's configuration website ("Web Portal") in order to configure your FC:
 
 - Power up your FC and wait a few seconds.
 - Connect your computer or handheld device to the WiFi network "FC-AP".
-- Navigate your browser to http://flux.local or http://192.168.4.1 to enter the Config Portal.
+- Navigate your browser to http://flux.local or http://192.168.4.1 to enter the Web Portal.
 
 ### Connecting to a WiFi network
 
 Your FC knows two ways of WiFi operation: Either it creates its own WiFi network or it connects to a pre-existing WiFi network.
 
-As long as your FC is unconfigured, it creates its own WiFi network named "FC-AP". This mode of operation is called **"Access point mode"** or **"AP-mode"**. In this mode, computers/handhelds can connect to your FC in order to access the Config Portal, but ways of communication end right here. There is no inter-prop-communication ([BTTFN](#bttf-network-bttfn)) and no [HA/MQTT](#home-assistant--mqtt).
+As long as your FC is unconfigured, it creates its own WiFi network named "FC-AP". This mode of operation is called **"Access point mode"** or **"AP-mode"**. In this mode, computers/handhelds can connect to your FC in order to access the Web Portal, but ways of communication end right here. There is no inter-prop-communication ([BTTFN](#bttf-network-bttfn)) and no [HA/MQTT](#home-assistant--mqtt).
  
 ![APmode](img/apmode.png)
 
@@ -70,7 +70,7 @@ It is ok to leave it in AP-mode, predominantly if used stand-alone. To keep oper
 
 >Please do not leave computers/handhelds permanently connected to the FC in AP-mode. These devices might think they are connected to the internet and therefore hammer the FC with DNS and HTTP requests which might lead to disruptions.
 
->If you wish for your device to remain in AP-mode, please select a suitable WiFi channel on the Config Portal's "WiFi Configuration" page. See [here](#-wifi-channel).
+>If you wish for your device to remain in AP-mode, please select a suitable WiFi channel on the Web Portal's "WiFi Configuration" page. See [here](#-wifi-channel).
 
 > In AP-mode, the FC can switch off WiFi to save power. See [here](#wifi-power-saving-features).
 
@@ -105,22 +105,22 @@ If you have a TCD, you can connect your FC to the TCD's own WiFi network:
 
 This setup is meant for cars, but suitable for any place with no WiFi network. See [here](#car-setup) for details.
 
-After completing WiFi setup, your FC is ready for use; you can also continue configuring it to your personal preferences through the Config Portal.
+After completing WiFi setup, your FC is ready for use; you can also continue configuring it to your personal preferences through the Web Portal.
 
-## The Config Portal
+## The Web Portal
 
-The "Config Portal" is the FC's configuration web site. 
+The "Web Portal" is the FC's configuration web site. 
 
-| ![The Config Portal](img/cpm.png) |
+| ![The Web Portal](img/cpm.png) |
 |:--:| 
-| *The Config Portal's main page* |
+| *The Web Portal's main page* |
 
 It can be accessed as follows:
 
 #### If FC is in AP mode
 
 - Connect your computer or handheld device to the WiFi network "FC-AP".
-- Navigate your browser to http://flux.local or http://192.168.4.1 to enter the Config Portal.
+- Navigate your browser to http://flux.local or http://192.168.4.1 to enter the Web Portal.
 - (For proper operation, please disconnect your computer or handheld from FC-AP when you are done with configuring your FC. These devices can cause high network traffic, resulting in severe performance penalties.)
 
 #### If FC is connected to a WiFi network
@@ -128,9 +128,9 @@ It can be accessed as follows:
 - Connect your handheld/computer to the same (WiFi) network to which the FC is connected, and
 - navigate your browser to http://flux.local  <details><summary>More...</summary>
 
-  >Accessing the Config Portal through this address requires the operating system of your handheld/computer to support Bonjour/mDNS: Windows 10 version TH2     (1511) [other sources say 1703] and later, Android 13 and later; MacOS and iOS since the dawn of time.
+  >Accessing the Web Portal through this address requires the operating system of your handheld/computer to support Bonjour/mDNS: Windows 10 version TH2     (1511) [other sources say 1703] and later, Android 13 and later; MacOS and iOS since the dawn of time.
 
-  >If connecting to http://flux.local fails due to a name resolution error, you need to find out the FC's IP address: Type ```*90ok``` on the supplied remote control and listen, the IP address will be spoken out loud. Then, on your handheld or computer, navigate to http://a.b.c.d (a.b.c.d being the IP address as read out loud by the FC) in order to enter the Config Portal.</details>
+  >If connecting to http://flux.local fails due to a name resolution error, you need to find out the FC's IP address: Type ```*90ok``` on the supplied remote control and listen, the IP address will be spoken out loud. Then, on your handheld or computer, navigate to http://a.b.c.d (a.b.c.d being the IP address as read out loud by the FC) in order to enter the Web Portal.</details>
 
 In the main menu, click on "Settings" to configure your Flux Capacitor. 
 
@@ -138,7 +138,7 @@ In the main menu, click on "Settings" to configure your Flux Capacitor.
 |:--:| 
 | *Click for full screenshot* |
 
-A full reference of the Config Portal is [here](#appendix-a-the-config-portal).
+A full reference of the Web Portal is [here](#appendix-a-the-web-portal).
 
 ## Basic Operation
 
@@ -178,8 +178,8 @@ Control through the IR remote works through single-key presses and command seque
 Each time you press a key on the remote, an IR feedback LED will briefly light up. This LED is located in the center of the circuit board, next to the bright center LED.
 
 Apart from the feedback LED, your FC will also show some feedback signals through its chase LEDs:
-- By default, when initiating a command sequence by pressing ```*```, the FC will stop the chase and acknowledge each key pressed afterwards by lighting up another chase LED. This kind of feedback can be disabled using command sequence ```*63ok``` or in the Config Portal.
-- By default, after executing a command, the FC will show a "success" signal. This kind of feedback can be disabled using command sequence ```*62ok``` or in the Config Portal.
+- By default, when initiating a command sequence by pressing ```*```, the FC will stop the chase and acknowledge each key pressed afterwards by lighting up another chase LED. This kind of feedback can be disabled using command sequence ```*63ok``` or in the Web Portal.
+- By default, after executing a command, the FC will show a "success" signal. This kind of feedback can be disabled using command sequence ```*62ok``` or in the Web Portal.
 - If a command was unsuccessful or not recognized, a "bad input" signal will be shown.
 
 See [here](#appendix-b-led-signals) for a list of signals.
@@ -193,7 +193,7 @@ Your FC can learn the codes of another IR remote control. In order to be compati
 
 IR learning can be initiated by entering ```*987654ok``` on the standard IR remote.
 
->Alternatively, IR learning can be started by pressing and holding a connected [Time Travel](#time-travel) button for a few seconds (while the option **_TCD connected by wire_** in the Config Portal is unchecked).
+>Alternatively, IR learning can be started by pressing and holding a connected [Time Travel](#time-travel) button for a few seconds (while the option **_TCD connected by wire_** in the Web Portal is unchecked).
 
 When IR learning is started, the FC stops the chase and guides you through the process by announcing the key to press as well as signals through the chase LEDs. Each key is requested twice to sort out unsuitable remote controls. The process starts by the FC briefly lighting up all chase LEDs and announcing "0". At this point, press 0 on your IR remote control. The FC will acknowledge code reception by a [LED signal](#appendix-b-led-signals) and say "again". Now press 0 again. If the received IR codes match, the FC will proceed to the next key. If a key fails verification, ie if the codes sent on first and second key press don't match, the FC will abort and show an "error" signal.
 
@@ -213,7 +213,7 @@ You can have your FC ignore IR commands from any IR remote control (be it the su
 
 The status of the IR lock is saved 10 seconds after its last change, and is persistent across reboots.
 
-In order to only disable the supplied IR remote control, check the option **_Disable supplied IR remote control_** in the [Config Portal](#-disable-supplied-ir-remote-control). In that case, any learned remote will still work.
+In order to only disable the supplied IR remote control, check the option **_Disable supplied IR remote control_** in the [Web Portal](#-disable-supplied-ir-remote-control). In that case, any learned remote will still work.
 
 ### Remote Control Reference
 
@@ -415,7 +415,7 @@ The flux sound can be permanently disabled, permanently enabled or enabled for 3
 - after switching on the FC (real or fake power),
 - after a BTTFN event that has impact on the FC (eg. changing speed through a rotary encoder on the TCD)
 
-The different modes are selected in the [Config Portal](#appendix-a-the-config-portal) or by typing ```*20ok``` (disabled), ```*21ok``` (enabled), ```*22ok``` (enabled for 30 secs) or ```*23ok``` (enabled for 60 secs).
+The different modes are selected in the [Web Portal](#appendix-a-the-web-portal) or by typing ```*20ok``` (disabled), ```*21ok``` (enabled), ```*22ok``` (enabled for 30 secs) or ```*23ok``` (enabled for 60 secs).
 
 The flux sound's volume level, relative to general volume, can be adjusted in four levels by typing ```*30ok``` (lowest) to ```*33ok``` (highest). 
 
@@ -430,7 +430,7 @@ In normal operation, those LEDs are off. You can, however, configure a minimum b
 <details>
 <summary>More...</summary>
   
-> As an alternative to the included LEDs one could use four pieces of 3W High-Power KEYES LED modules and drive them via the GPIO14 connector. Since those draw quite much power, their power pins must be connected directly to the power supply (provided you drive your FC at 5V; otherwise you need to install a separate voltage converter from 12V to 5V; _do not grab the 5V from the Control Board, those LEDs draw too much power for the Control Board's power converter to handle._), and only the "PWD" input should be wired to the "IO14" pin of the "GPIO14" connector. If you use the GPIO14 connector for your box LEDs, check the [Use GPIO14 for Box Lights](#-use-gpio14-for-box-lights) option in the Config Portal.
+> As an alternative to the included LEDs one could use four pieces of 3W High-Power KEYES LED modules and drive them via the GPIO14 connector. Since those draw quite much power, their power pins must be connected directly to the power supply (provided you drive your FC at 5V; otherwise you need to install a separate voltage converter from 12V to 5V; _do not grab the 5V from the Control Board, those LEDs draw too much power for the Control Board's power converter to handle._), and only the "PWD" input should be wired to the "IO14" pin of the "GPIO14" connector. If you use the GPIO14 connector for your box LEDs, check the [Use GPIO14 for Box Lights](#-use-gpio14-for-box-lights) option in the Web Portal.
 
 </details>
 
@@ -471,9 +471,9 @@ Those files are not provided here. You can use any mp3, with a bitrate of 128kpb
 
 ### Installing Custom & Replacement Audio Files
 
-Replacements and custom sounds can either be uploaded through the Config Portal or copied to the SD card’s root folder using a computer.
+Replacements and custom sounds can either be uploaded through the Web Portal or copied to the SD card’s root folder using a computer.
 
-Uploading through the Config Portal works like this: On the main menu, click "Update & Upload". Afterwards choose one or more mp3 files to upload using the _bottom_ file selector, and click "UPLOAD". The firmware will store the uploaded mp3 files on the SD card.
+Uploading through the Web Portal works like this: On the main menu, click "Update & Upload". Afterwards choose one or more mp3 files to upload using the _bottom_ file selector, and click "UPLOAD". The firmware will store the uploaded mp3 files on the SD card.
 
 To delete a file from the SD card, upload a file whose name is prefixed with "delete-". For example: To delete "key3.mp3" from the SD card, upload a file named "delete-key3.mp3"; the file's contents does not matter, so it's easiest to use a newly created empty file. The firmware detects the "delete-" part and, instead of storing the uploaded file, it throws it away and deletes "key3.mp3" from the SD card.
 
@@ -532,7 +532,7 @@ BTTFN requires the props all to be connected to the same network, such as, for e
 >The term "WiFi network" is used for both "WiFi network" and "ip subnet" here for simplicity reasons. However, for BTTFN communication, the devices must be on the same IP subnet, regardless of how they take part in it: They can be connected to different WiFi networks, if those WiFi networks are part of the same ip subnet.
 </details>
 
-To connect your FC to the TCD, just enter the TCD's hostname - usually "timecircuits" - in the **_Hostname of TCD_** field in the FC's Config Portal. On the TCD, no special configuration is required. 
+To connect your FC to the TCD, just enter the TCD's hostname - usually "timecircuits" - in the **_Hostname of TCD_** field in the FC's Web Portal. On the TCD, no special configuration is required. 
   
 Afterwards, the FC and the TCD can communicate wirelessly and 
 - play time travel sequences in sync,
@@ -585,7 +585,7 @@ For a connection by wire, connect "GND" and "TT IN" (labeled "GPIO" on earlier b
 
 _Do not connect 3V3 to the TCD!_
 
-Next, head to the Config Portal and set the option **_TCD connected by wire_**. On the TCD, the option [TT-OUT] _"signals Time Travel"_ must be checked.
+Next, head to the Web Portal and set the option **_TCD connected by wire_**. On the TCD, the option [TT-OUT] _"signals Time Travel"_ must be checked.
 
 <details>
 <summary>More...</summary>
@@ -646,7 +646,7 @@ MQTT requires a "broker" such as [mosquitto](https://mosquitto.org/), [Cassandan
 
 ![STAmode-mqtt](img/stamode-mqtt.png)
 
-The broker's address needs to be configured in the Config Portal. It can be specified by either domain or IP (IP preferred). The default port is 1883. If a different port is to be used, append a ":" followed by the port number to the domain/IP, such as "192.168.1.5:1884". 
+The broker's address needs to be configured in the Web Portal. It can be specified by either domain or IP (IP preferred). The default port is 1883. If a different port is to be used, append a ":" followed by the port number to the domain/IP, such as "192.168.1.5:1884". 
 
 If your broker supports protocol version 3.1.1, stick with 3.1.1. Version 5.0 has no advantages, but more overhead.
 
@@ -670,21 +670,21 @@ This configuration can easily be achieved by putting both the TCD and the FC in 
 #### Flux Capacitor
 
 One-time configuration steps:
-- Enter the Config Portal on the FC, click on *Settings* and check that the hostname of the TCD (usually "timecircuits") is present in the  **_Hostname of TCD_** under *Wireless communication (BTTF-Network)* settings.
+- Enter the Web Portal on the FC, click on *Settings* and check that the hostname of the TCD (usually "timecircuits") is present in the  **_Hostname of TCD_** under *Wireless communication (BTTF-Network)* settings.
 - Furthermore, on the *WiFi Configuration* page, check that the TCD's WiFi network name (SSID; usually "TCD-AP") and password (if the TCD is configured with a password) are present under *Car mode settings*.
 
 If everything is in place, you can enable Car mode on the FC by typing ```*991ok``` on the remote. The FC will reboot and attempt to connect to the TCD's AP.
 
 You can switch between your "normal" (home, iPhone, ..) WiFi connection and Car mode by entering ```*990ok``` or ```*991ok```, respectively.
 
-To access the FC's Config Portal in Car mode, connect your handheld or computer to the TCD's WiFi network ("TCD-AP"), and direct your browser to http://flux.local.
+To access the FC's Web Portal in Car mode, connect your handheld or computer to the TCD's WiFi network ("TCD-AP"), and direct your browser to http://flux.local.
 
   ><details><summary>If that fails...</summary>
   >If connecting to http://flux.local fails due to a name resolution error, go to the TCD's keypad menu, navigate to "BTTFN CLIENTS", and look for the FC's IP address there; then direct your browser to that IP by using the URL http://a.b.c.d (a-d being the IP address displayed on the TCD display)</details>
 
 ## WiFi Power Saving Features
 
-The Config Portal offers an option for WiFi power saving for AP-mode (ie when the device acts as an access point). This option configures a timer after whose expiration WiFi is switched off; the device is no longer transmitting or receiving data over WiFi.
+The Web Portal offers an option for WiFi power saving for AP-mode (ie when the device acts as an access point). This option configures a timer after whose expiration WiFi is switched off; the device is no longer transmitting or receiving data over WiFi.
 
 The timer can be set to 0 (which disables it; WiFi is never switched off; this is the default) or 10-99 minutes. 
 
@@ -706,7 +706,7 @@ First, download main firmware and sound-pack. Both files are in every [Release p
 ### Main firmware
 
 To update the main firmware of your FC, 
-- enter the [Config Portal](#the-config-portal),
+- enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the downloaded main firmware file in the _top_ file selector, and
 - click on *Update*. 
@@ -718,12 +718,12 @@ If you are using a fresh ESP32, please go <a href="https://install.out-a-ti.me">
 
 ### Sound-pack installation
 
-After updating the main firmware, there will be a notification on the Config Portal (and the FC will show a respective [signal](#appendix-b-led-signals) at startup) when/if the sound-pack also needs to be updated. 
+After updating the main firmware, there will be a notification on the Web Portal (and the FC will show a respective [signal](#appendix-b-led-signals) at startup) when/if the sound-pack also needs to be updated. 
 
 _Installing the sound-pack requires an [SD card](#initial-configuration)._
 
 To update the sound-pack of your FC, 
-- enter the [Config Portal](#the-config-portal),
+- enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the FCA-FCxx.bin file in the _top_ file selector, and
 - click on *Upload*. 
@@ -748,7 +748,7 @@ Since any configured WiFi connection is deleted as well, the FC will reboot in A
 
 ---
 
-## Appendix A: The Config Portal
+## Appendix A: The Web Portal
 
 ### Main page
 
@@ -800,7 +800,7 @@ Number of times the firmware tries to reconnect to a WiFi network, before fallin
 
 ##### &#9193; Hostname
 
-The device's hostname in the WiFi network. Defaults to 'flux'. This also is the domain name at which the Config Portal is accessible from a browser in the same local network. The URL of the Config Portal then is http://<i>hostname</i>.local (the default is http://flux.local)
+The device's hostname in the WiFi network. Defaults to 'flux'. This also is the domain name at which the Web Portal is accessible from a browser in the same local network. The URL of the Web Portal then is http://<i>hostname</i>.local (the default is http://flux.local)
 
 If you have more than one FC in your local network, please give them unique hostnames.
 
@@ -956,9 +956,9 @@ _Please leave this option checked. It is safe to have this option checked even w
 If this is checked, some settings are stored on the SD card. This helps to minimize write operations to the internal flash memory and to prolong the lifetime of your FC. Apart from Flash Wear, there is another reason for using an SD card for settings: The FC needs to save data from time to time. Writing data to internal flash memory can cause delays of up to 1.5 seconds, which interrupt sound playback and have other undesired effects.
 
 If you want copy settings from one SD card to another, do as follows:
-- With the old SD card still in the slot, enter the Config Portal, turn off _Save secondary settings on SD_, and click "SAVE".
+- With the old SD card still in the slot, enter the Web Portal, turn off _Save secondary settings on SD_, and click "SAVE".
 - After the FC has rebooted, power it down, and swap the SD card for your new one.
-- Power-up the FC, enter the Config Portal, re-enable _Save secondary settings on SD_, and click "SAVE".
+- Power-up the FC, enter the Web Portal, re-enable _Save secondary settings on SD_, and click "SAVE".
 
 #### <ins>Hardware configuration settings</ins>
 
