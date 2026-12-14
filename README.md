@@ -726,7 +726,7 @@ To update the sound-pack of your FC,
 - enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the FCA-FCxx.bin file in the _top_ file selector, and
-- click on *Upload*. 
+- click on *Update*. 
 
 <details>
 <summary>Alternative way</summary>
