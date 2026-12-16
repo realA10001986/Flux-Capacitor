@@ -27,7 +27,7 @@ Features include
 - built-in OTA installer for firmware updates and audio files
 - &#128007; &#129370; &#129370; &#127381;
 
->[The  repository](https://fc.out-a-ti.me) is the upstream source for CircuitSetup's releases. There are no differences between  and CircuitSetup releases of the same version.
+>[The A10001986 repository](https://fc.out-a-ti.me) is the upstream source for CircuitSetup's releases. There are no differences between A10001986 and CircuitSetup releases of the same version.
 
 For information on updating the firmware of your FC, see [here](#firmware-installation--firmware-update).
 
