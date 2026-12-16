@@ -33,7 +33,7 @@ For information on updating the firmware of your FC, see [here](#firmware-instal
 
 <!--
 #### What's new in version 2.01?
-- A new feature of the Web Portal named "[Dash Board]()" for remote controlling the FC is introduced.
+- A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the FC is introduced.
 - Support for TCD "Dialogs" was added.
 - The startup animation is now optional.
 - More robost WiFi connect process when all props are powered on at the same time and in case of DHCP timeouts.
