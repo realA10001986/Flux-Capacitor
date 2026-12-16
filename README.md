@@ -718,7 +718,7 @@ After WiFi has been switched off due to timer expiration, it can be re-enabled b
 <!--The firmware update process consists of uploading a file through the Web Portal. The following instructions apply if your FC is running 2.00 or later. If your current firmware version is below 2.00, please see [here]() on update instructions.
 
 First, download the firmware file. It is contained in every [Release package](https://github.com/realA10001986/Flux-Capacitor/releases/latest) as an "Asset" and named 
-- "**fluxcapacitor-Vx.xxx-XXXX.bin**" for  releases, 
+- "**fluxcapacitor-Vx.xxx-XXXX.bin**" for A10001986 releases, 
 - "**Flux_Capacitor_vX.YY.bin**" for CircuitSetup releases.
 
 > [!TIP]
