@@ -4,8 +4,8 @@ If you want to update __several props at a time__, download the files for all pr
 ___
 
 This folder holds all files necessary for immediate installation on your Flux Capacitor. Here you'll find
-- a binary of the current firmware, ready for upload to the device ("fluxcapacitor-A10001986-x.xx.bin");
-- the latest matching sound-pack ("FCA-xxxx.bin")
+- a binary of the current firmware, ready for upload to the device ("fluxcapacitor-x.xx.bin");
+- the latest matching sound-pack ("FCA-FCxx.bin")
 
 For installation instructions, see [here](../README.md#firmware-installation--firmware-update).
 
