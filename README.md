@@ -721,7 +721,7 @@ After WiFi has been switched off due to timer expiration, it can be re-enabled b
 The firmware update process consists of uploading a file through the Web Portal. 
 
 First, download the firmware file. It is contained in every [Release package](https://github.com/realA10001986/Flux-Capacitor/releases/latest) as an "Asset" and named 
-- "**fluxcapacitor-Vx.xxx-XXXX.bin**" for A10001986 releases, 
+- "**fluxcapacitor-Vx.xx.bin**" for A10001986 releases, 
 - "**Flux_Capacitor_vX.YY.bin**" for CircuitSetup releases.
 
 > [!TIP]
@@ -1024,7 +1024,7 @@ The backchannel is used/required by the A10001986 [Lou's Cafe Jukebox](https://j
 Up until version 2.00, firmwares were released in two parts: The main firmware and the sound-pack.
 
 To update a FC running a firmware version below 2.00, use the files contained in the install/split/ folder:
-- "**fluxcapacitor-FW-Vx.xxx-XXXX.bin**" and
+- "**fluxcapacitor-FW-Vx.xx.bin**" and
 - "**FCA-FCxx.bin**".
 
 ### Main firmware
