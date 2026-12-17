@@ -191,7 +191,7 @@ Apart from the feedback LED, your FC will also show some feedback signals throug
 - By default, after executing a command, the FC will show a "success" signal. This kind of feedback can be disabled using command sequence ```*62ok``` or in the Web Portal.
 - If a command was unsuccessful or not recognized, a "bad input" signal will be shown.
 
-See [here](#appendix-b-led-signals) for a list of signals.
+See [here](#appendix-c-led-signals) for a list of signals.
 
 ### IR Learning
 
@@ -204,7 +204,7 @@ IR learning can be initiated by entering ```*987654ok``` on the standard IR remo
 
 >Alternatively, IR learning can be started by pressing and holding a connected [Time Travel](#time-travel) button for a few seconds (while the option **_TCD connected by wire_** in the Web Portal is unchecked).
 
-When IR learning is started, the FC stops the chase and guides you through the process by announcing the key to press as well as signals through the chase LEDs. Each key is requested twice to sort out unsuitable remote controls. The process starts by the FC briefly lighting up all chase LEDs and announcing "0". At this point, press 0 on your IR remote control. The FC will acknowledge code reception by a [LED signal](#appendix-b-led-signals) and say "again". Now press 0 again. If the received IR codes match, the FC will proceed to the next key. If a key fails verification, ie if the codes sent on first and second key press don't match, the FC will abort and show an "error" signal.
+When IR learning is started, the FC stops the chase and guides you through the process by announcing the key to press as well as signals through the chase LEDs. Each key is requested twice to sort out unsuitable remote controls. The process starts by the FC briefly lighting up all chase LEDs and announcing "0". At this point, press 0 on your IR remote control. The FC will acknowledge code reception by a [LED signal](#appendix-c-led-signals) and say "again". Now press 0 again. If the received IR codes match, the FC will proceed to the next key. If a key fails verification, ie if the codes sent on first and second key press don't match, the FC will abort and show an "error" signal.
 
 Keys are requested in the following order:
 
@@ -649,7 +649,7 @@ The FC can be controlled through messages sent to topic **bttf/fc/cmd**. Support
 
 #### USER1, USER2
 
-The FC features two user [chase-LED-signals](#appendix-b-led-signals) that can be triggered by commands ```USER1``` and ```USER2```. These signals can be accompanied by sound, if "user1.mp3" and/or "user2.mp3" are present on the SD card. This can be used freely, like for HA-integrated doorbells, actuators, etc. 
+The FC features two user [chase-LED-signals](#appendix-c-led-signals) that can be triggered by commands ```USER1``` and ```USER2```. These signals can be accompanied by sound, if "user1.mp3" and/or "user2.mp3" are present on the SD card. This can be used freely, like for HA-integrated doorbells, actuators, etc. 
 
 #### The INJECT_x command
 
@@ -715,7 +715,10 @@ After WiFi has been switched off due to timer expiration, it can be re-enabled b
 
 ## Firmware Installation / Firmware Update
 
-<!--The firmware update process consists of uploading a file through the Web Portal. The following instructions apply if your FC is running 2.00 or later. If your current firmware version is below 2.00, please see [here]() on update instructions.
+> [!IMPORTANT]
+> The following instructions only apply if your FC is running firmware version 2.00 or laster. If your current firmware version is below 2.00, please see [here](#appendix-b-firmware-updates-for-old-versions). To find out your current firmware version, look at the bottom of the Web Portal's main menu.
+
+The firmware update process consists of uploading a file through the Web Portal. 
 
 First, download the firmware file. It is contained in every [Release package](https://github.com/realA10001986/Flux-Capacitor/releases/latest) as an "Asset" and named 
 - "**fluxcapacitor-Vx.xxx-XXXX.bin**" for A10001986 releases, 
@@ -729,51 +732,10 @@ To update the firmware of your FC
 - click on "Update & Upload",
 - select the downloaded firmware file in the _top_ file selector, and
 - click on *Update*.
--->
-The firmware consists of two parts: The main firmware, and a sound-pack.
-
-First, download main firmware and sound-pack. Both files are in every [Release package](https://github.com/realA10001986/Flux-Capacitor/releases/latest), and named
-- "**fluxcapacitor-Vx.xxx.bin**" for A10001986 releases, "**Flux_Capacitor_vX.YY.bin**" for CircuitSetup releases,
-- "**FCA-FCxx.bin**" for A10001986 releases, "**FCA.bin**" for CircuitSetup releases.
-
-> [!TIP]
-> &#127381; If you want to update several props at a time, you can download all current firmwares from one place: https://all.out-a-ti.me
-
-### Main firmware
-
-To update the main firmware of your FC, 
-- enter the [Web Portal](#the-web-portal),
-- click on "Update & Upload",
-- select the downloaded main firmware file in the _top_ file selector, and
-- click on *Update*. 
 
 <details>
 <summary>Installing on a fresh ESP32...</summary>
 If you are using a fresh ESP32, please go <a href="https://install.out-a-ti.me">here</a> and follow the instructions or - if you are a nerd and want to deal with source code, compilers'n'stuff - see <a href="https://github.com/realA10001986/Flux-Capacitor/blob/master/fluxcapacitor/fluxcapacitor.ino">fluxcapacitor.ino</a> for detailed build and upload information.
-</details>
-
-### Sound-pack installation
-
-After updating the main firmware, there will be a notification on the Web Portal (and the FC will show a respective [signal](#appendix-b-led-signals) at startup) when/if the sound-pack also needs to be updated. 
-
-_Installing the sound-pack requires an [SD card](#initial-configuration)._
-
-To update the sound-pack of your FC, 
-- enter the [Web Portal](#the-web-portal),
-- click on "Update & Upload",
-- select the FCA-FCxx.bin file in the _top_ file selector, and
-- click on *Update*. 
-
-<details>
-<summary>Alternative way</summary>
-<br>
-Alternatively, you can install the sound-pack the following way:
-<ul>
-<li>Using a computer, copy "FCA-FCxx.bin" to a FAT32 formatted SD card and rename it to "FCA.bin",</li>
-<li>power down the Flux Capacitor,</li>
-<li>insert this SD card into the slot and</li>
-<li>power up the Flux Capacitor; the sound-pack will be installed automatically.</li>
-</ul>
 </details>
 
 ## Factory Reset
@@ -923,7 +885,7 @@ If this option is checked, the FC will show a signal through the chase LEDs upon
 
 This setting can also be toggled by ```*62ok```. This option has no impact on the small IR feedback LED in the center of the FC.
 
-See [here](#appendix-b-led-signals) for all supported signals.
+See [here](#appendix-c-led-signals) for all supported signals.
 
 ##### &#9193; Show IR command entry feedback
 
@@ -1057,12 +1019,11 @@ Example: ```{"S":"I","C":"1","V":"20","F":"0","L":"67","SH":"0"}```
 
 The backchannel is used/required by the A10001986 [Lou's Cafe Jukebox](https://jb.out-a-ti.me).
 
-<!--
 ## Appendix B: Firmware Updates for Old Versions
 
-Prior to version 2.00, the firmware consisted of two parts: The main firmware and a sound-pack.
+Up until version 2.00, firmwares were released in two parts: The main firmware and the sound-pack.
 
-In order to update an FC with a firmware version below 2.00, these two files are provided in the install/split/ folder and named
+To update a FC running a firmware version below 2.00, use the files contained in the install/split/ folder:
 - "**fluxcapacitor-FW-Vx.xxx-XXXX.bin**" and
 - "**FCA-FCxx.bin**".
 
@@ -1085,9 +1046,8 @@ To update the sound-pack of your FC
 - click on "Update & Upload",
 - select the FCA-FCxx.bin file in the _top_ file selector, and
 - click on *Update*. 
--->
 
-## Appendix B: LED signals
+## Appendix C: LED signals
 
 <table>
     <tr>
