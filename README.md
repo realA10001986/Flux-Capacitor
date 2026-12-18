@@ -1070,7 +1070,7 @@ To update the sound-pack of your FC
     </tr>
     <tr>
      <td align="left">&#9679; &#9679; &#9679; &#9679; &#9679; &#9675;<br>&#9679; &#9679; &#9679; &#9679; &#9679; &#9679;<br>&#9679; &#9679; &#9679; &#9679; &#9679; &#9675;<br>&#9679; &#9679; &#9679; &#9679; &#9679; &#9679;<br>&#9679; &#9679; &#9679; &#9679; &#9679; &#9675;</td>
-     <td align="left">Error: Sound pack <a href="#sound-pack-installation">not installed</a> or outdated. Shown briefly at power-up.</td>
+     <td align="left">Error: Sound pack <a href="#sound-pack">not installed</a> or outdated. Shown briefly at power-up.</td>
     </tr>
     <tr>
      <td align="left">&#9679; &#9679; &#9679; &#9679; &#9675; &#9675;<br>&#9679; &#9679; &#9679; &#9679; &#9679; &#9679;<br>&#8635;</td>
