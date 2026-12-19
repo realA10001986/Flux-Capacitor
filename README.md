@@ -31,8 +31,10 @@ Features include
 
 For information on updating the firmware of your FC, see [here](#firmware-installation--firmware-update).
 
-<!--
 #### What's new in version 2.01?
+
+Version 2.01 will be released in the first week of January 2027.
+<!--
 - A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the FC is introduced.
 - Support for TCD "Dialogs" was added.
 - The startup animation is now optional.
