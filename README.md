@@ -38,6 +38,7 @@ Version 2.01 will be released in the first week of January 2027. Installing 2.00
 - A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the FC is introduced.
 - Support for TCD "Dialogs" was added.
 - The startup animation is now optional.
+- The MQTT commands "USERx" are now queued and don't interrupt each other and alarm
 - More robost WiFi connect process when all props are powered on at the same time and in case of DHCP timeouts.
 - Future firmware updates can be done through SD card, without WiFi.
 -->
@@ -538,7 +539,9 @@ While the music player is playing music, other sound effects are disabled/muted.
 
 The Dash Board is a page on the Web Portal that allows controlling many of the FC's features, such as triggering a Time Travel, selecting the flux sound mode, controlling the chase sequence, and more. 
 
-...Pic...
+| [<img src="img/db.png">](img/db_full.png) |
+|:--:| 
+| *Click for full screenshot* |
 
 Remarks:
 - A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
@@ -892,6 +895,7 @@ If other props are connected, they might bring their own time travel sound effec
 This option only covers sounds played during time travel, not other sound effects.
 
 ##### &#9193; Play TCD-alarm sounds
+<!-- remove -->
 
 If a TCD is connected via BTTFN or MQTT, the FC visually signals when the TCD's alarm sounds. If you want the FC to play an alarm sound, check this option.
 
@@ -941,6 +945,11 @@ If this option is checked, and your TCD goes into night mode, the FC will activa
 ##### &#9193; '0' and button trigger BTTFN-wide Time Travel
 
 <!-- remove-->If the FC is connected to a TCD through BTTFN, this option allows to trigger a synchronized time travel on all BTTFN-connected devices when pressing ```0``` on the IR remote control or pressing the Time Travel button, just as if the Time Travel was triggered by the TCD. If this option is unchecked, pressing ```0``` or the Time Travel button only triggers a Time Travel sequence on the FC.
+
+<!--##### &#9193; Play sound on TCD alarm
+
+If a TCD is connected via BTTFN or MQTT, the FC visually signals when the TCD's alarm sounds. If you want the FC to play an alarm sound, check this option.
+-->
 
 ##### &#9193; '9' on IR remote refills Plutonium chamber
 
