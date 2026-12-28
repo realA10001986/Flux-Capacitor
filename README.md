@@ -755,7 +755,7 @@ To update the firmware of your FC
 <!--
 <details>
 <summary>Firmware update without WiFi</summary>
-You can also update the firmware of your FC without using WiFi, by means of an SD card. This procedure requires your FC running firmware 2.01 or later.
+You can also update the firmware of your FC without using WiFi, by means of an SD card. <i>Your FC must be running firmware 2.01 or later for this procedure.</i>
 - Copy the firmware file to the SD card and rename it to __fcfw.bin__,
 - put the card in the slot and power up.
 </details>
