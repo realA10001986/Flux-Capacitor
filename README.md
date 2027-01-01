@@ -908,7 +908,7 @@ Enter the number of minutes until the Screen Saver should become active when the
 The Screen Saver, when active, stops the flux sound and disables all LEDs, until 
 - a key on the IR remote control is pressed; if IR is [locked](#locking-ir-control), only the ```#``` key deactivates the Screen Saver;
 - the time travel button is briefly pressed (the first press when the screen saver is active will not trigger a time travel),
-- on a connected TCD, a destination date is entered (only if TCD is wirelessly connected) or a time travel event is triggered (also when wired).
+- on a connected TCD, a destination date is entered, speed has changed, or a time travel event is triggered. Most of those events only register if the TCD is connected wirelessly.
 
 The music player will continue to run.
 
