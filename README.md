@@ -387,7 +387,11 @@ Numbers in brackets are the code to be entered on the TCD keypad if a TCD is con
      <td align="left"><code>*64738ok</code></td><td><code>3064738</code></td>
     </tr>
     <tr>
-     <td align="left">Toggle firmware update signals at power-up</td>
+     <td align="left">Disable firmware update signals at power-up</td>
+     <td align="left"><code>*53280ok</code></td><td><code>3053280</code></td>
+    </tr>
+    <tr>
+     <td align="left">Enable firmware update signals at power-up</td>
      <td align="left"><code>*53281ok</code></td><td><code>3053281</code></td>
     </tr>
       <tr>
