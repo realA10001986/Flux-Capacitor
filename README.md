@@ -21,7 +21,7 @@ Features include
 - [Time Travel](#time-travel) sequence, triggered by button, [Time Circuits Display](https://circuitsetup.us/product/complete-time-circuits-display-kit/) (TCD) or via [Home Assistant](#home-assistant--mqtt)
 - [IR remote controlled](#ir-remote-control); can learn keys from third-party remote
 - [music player](#the-music-player): Play mp3 files located on an SD card
-- advanced network-accessible [Web Portal](#the-web-portal) for <!--remote control and-->setup (http://flux.local)
+- advanced network-accessible [Web Portal](#the-web-portal) for remote control and setup (http://flux.local)
 - [wireless communication](#bttf-network-bttfn) with [Time Circuits Display](https://circuitsetup.us/product/complete-time-circuits-display-kit/); used for synchronized time travels, alarm, chase speed, night mode, fake power, remote control through TCD keypad and [remote controlling](#remote-controlling-the-tcds-keypad) the TCD keypad.
 - [Home Assistant](#home-assistant--mqtt) (MQTT) support
 - built-in OTA installer for firmware updates and audio files
@@ -33,25 +33,12 @@ For information on updating the firmware of your FC, see [here](#firmware-instal
 
 #### What's new in version 2.01?
 
-Version 2.01 will be released in the first week of January 2027. Installing 2.00 in the meantime is recommended to simplify the update process to 2.01.
-<!--
 - A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the FC is introduced.
 - Support for TCD "Dialogs" was added.
 - The startup animation is now optional.
 - The MQTT commands "USERx" are now queued and don't interrupt each other and alarm
 - More robost WiFi connect process when all props are powered on at the same time and in case of DHCP timeouts.
 - Future firmware updates can be done through SD card, without WiFi.
--->
-
-#### What's new in 2.00
-
-- Re-arrange WiFi Configuration page for a better user experience
-- BTTFN: "Hostname of TCD" now defaults to "timecircuits" instead of being empty. As a result, a factory-fresh FC now connects to a TCD in the network without any user configuration changes.
-- IR command sequence ```*123456ok``` now only deletes FC-AP password, and ```*123457ok``` deletes static IP config. Both lead to a reboot if applicable.
-- IR command sequence ```*397159ok```, when entered twice, resets all settings to factory defaults.
-- New sound-pack (FC07)
-- Sound-pack uploads are done through the top file selector, and no longer through the bottom one. The bottom one is for custom mp3 file upload only.
-- **Future firmware updates may only consist of one single file instead of "main firmware" plus "sound-pack". Firmware updates will require an SD card. In order to update to versions beyond 2.00, version 2.00 must be installed first.**
 
 ## Initial Setup
 
@@ -67,13 +54,11 @@ The second step is to establish access to the FC's configuration website ("Web P
 - Connect your computer or handheld device to the WiFi network "FC-AP".
 - Navigate your browser to http://flux.local or http://192.168.4.1 to enter the Web Portal.
 
-<!--
 #### Firmware Update
 
 If your factory-fresh FC came without an SD card, the next step is to update the FC's firmware. This step is required because the firmware contains audio data that does not fit entirely into the FC's built-in flash memory and needs to be installed on the SD card.
 
 The firmware update process is straight forward and only consists of uploading a file through the Web Portal. Please see [here](#firmware-installation--firmware-update) for instructions.
--->
 
 ### Connecting to a WiFi network
 
@@ -129,7 +114,7 @@ After completing WiFi setup, your FC is ready for use; you can also continue con
 
 ## The Web Portal
 
-The "Web Portal" is the FC's configuration web site. <!-- It features a Dash Board for remote control and provides pages to configure your FC. -->
+The "Web Portal" is the FC's configuration web site. It features a Dash Board for remote control and provides pages to configure your FC.
 
 | ![The Web Portal](img/cpm.png) |
 |:--:| 
@@ -385,12 +370,10 @@ Numbers in brackets are the code to be entered on the TCD keypad if a TCD is con
      <td align="left">Quit <a href="#remote-controlling-the-tcds-keypad">TCD keypad remote control mode</a></td>
      <td align="left"><code>#</td><td><code>3097</code></td>
     </tr>
-      <!--
    <tr>
      <td align="left">Select volume for Dialogs</td>
      <td align="left"><code>*800ok</code> - <code>*820ok</code></td><td><code>3800</code>-<code>3820</code></td>
     </tr>
-  -->
    <tr>
      <td align="left">Disable <a href='#car-setup'>car mode</a> (**)</td>
      <td align="left"><code>*990ok</code></td><td><code>3990</code></td>
@@ -534,7 +517,6 @@ See [here](#remote-control-reference) for a list of controls of the music player
 
 While the music player is playing music, other sound effects are disabled/muted. Initiating a time travel stops the music player. The TCD-triggered alarm will sound as usual and stop the music player.
 
-<!--
 ## The Dash Board
 
 The Dash Board is a page on the Web Portal that allows controlling many of the FC's features, such as triggering a Time Travel, selecting the flux sound mode, controlling the chase sequence, and more. 
@@ -546,7 +528,6 @@ The Dash Board is a page on the Web Portal that allows controlling many of the F
 Remarks:
 - A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
 - If you see a padlock and a "reload" symbol, the Dash Board is locked and you need to reload the page in order to unlock it. 
--->
 
 ## Connecting a Time Circuits Display
 
@@ -752,14 +733,12 @@ To update the firmware of your FC
 - select the downloaded firmware file in the _top_ file selector, and
 - click on *Update*.
 
-<!--
 <details>
 <summary>Firmware update without WiFi</summary>
 You can also update the firmware of your FC without using WiFi, by means of an SD card. <i>Your FC must be running firmware 2.01 or later for this procedure.</i>
 - Copy the firmware file to the SD card and rename it to __fcfw.bin__,
 - put the card in the slot and power up.
 </details>
--->
 
 <details>
 <summary>Installing on a fresh ESP32...</summary>
@@ -777,11 +756,10 @@ Since any configured WiFi connection is deleted as well, the FC will reboot in A
 ## Appendix A: The Web Portal
 
 ### Main page
-<!--
+
 ##### &#9193; Dash Board
 
 This enters the [Dash Board](#the-dash-board).
--->
 
 ##### &#9193; WiFi Configuration
 
@@ -892,6 +870,10 @@ Can be changed at any time by typing ```*20ok``` (off), ```*21ok``` (on), ```*22
 ##### &#9193; Movie sequence for 7 lights
 
 The original flux capacitor circuit was designed for 7 lights per light bar; however, only 6 lights were installed. So there is a visual gap in the movie sequence. This option allows choosing between the 7-lights sequence (with gap), and a 6-lights sequence (without gap). Defaults to enabled.
+
+##### &#9193; Play startup animation
+
+If this option is checked, the FC plays a startup animation upon boot. To skip this animation, uncheck this option.
 
 ##### &#9193; Skip Box Light animation
 
