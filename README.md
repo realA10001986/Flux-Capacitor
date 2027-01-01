@@ -198,7 +198,7 @@ Your FC can learn the codes of another IR remote control. In order to be compati
 
 IR learning can be initiated by entering ```*987654ok``` on the standard IR remote.
 
->Alternatively, IR learning can be started by pressing and holding a connected [Time Travel](#time-travel) button for a few seconds (while the option **_TCD connected by wire_** in the Web Portal is unchecked).
+>Alternatively, IR learning can be started by pressing and holding a connected [Time Travel](#time-travel) button for a few seconds (while the option **_TCD is to FC connected by wire_** in the Web Portal is unchecked).
 
 When IR learning is started, the FC stops the chase and guides you through the process by announcing the key to press as well as signals through the chase LEDs. Each key is requested twice to sort out unsuitable remote controls. The process starts by the FC briefly lighting up all chase LEDs and announcing "0". At this point, press 0 on your IR remote control. The FC will acknowledge code reception by a [LED signal](#appendix-c-led-signals) and say "again". Now press 0 again. If the received IR codes match, the FC will proceed to the next key. If a key fails verification, ie if the codes sent on first and second key press don't match, the FC will abort and show an "error" signal.
 
@@ -606,12 +606,12 @@ For a connection by wire, connect "GND" and "TT IN" (labeled "GPIO" on earlier b
 
 _Do not connect 3V3 to the TCD!_
 
-Next, head to the Web Portal and set the option **_TCD connected by wire_**. On the TCD, the option [TT-OUT] _"signals Time Travel"_ must be checked.
+Next, head to the Web Portal and set the option **_TCD is connected to FC by wire_**. On the TCD, the option [TT-OUT] _"signals Time Travel"_ must be checked.
 
 <details>
 <summary>More...</summary>
   
->You can connect both the TCD and a button to the TT connector. However, the button should not be pressed when the option **_TCD connected by wire_** is set, as it might yield unwanted results. Also, note that the button connects "TT IN" to "3_3V" (not "GND"!).
+>You can connect both the TCD and a button to the TT connector. However, the button should not be pressed when the option **_TCD is connected to FC by wire_** is set, as it might yield unwanted results. Also, note that the button connects "TT IN" to "3_3V" (not "GND"!).
 
 </details>
 
@@ -942,7 +942,7 @@ If this option is checked, pressing ```9``` will issue a "Refill Plutonium Chamb
 
 #### <ins>Settings for wired connections</ins>
 
-##### &#9193; TCD connected by wire
+##### &#9193; TCD is connected to FC by wire
 
 Check this if you have a Time Circuits Display connected to the FC by wire. Note that a wired connection only allows for synchronized time travel sequences, no other communication takes place.
 
