@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * CircuitSetup.us Flux Capacitor
- * (C) 2023-2026 Thomas Winischhofer (A10001986)
+ * (C) 2023-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Flux-Capacitor
  * https://fc.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -11,46 +11,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #include "fc_global.h"
@@ -61,7 +57,7 @@
 #include "input.h"
 
 #include "fc_main.h"
-#include "fc_settings.h"
+#include "fc_config.h"
 #include "fc_audio.h"
 #include "fc_wifi.h"
 
@@ -139,11 +135,12 @@ uint16_t networkP1     = 6600;
 static bool tcdIsBusy  = false;
 int         fcBusy     = 0;
 
-int  networkUserSignal = 0;
+int  networkUserSignal[2] = { 0, 0 };
 
 static bool useTCDS     = false;
 static bool usingTCDS   = false;
-static bool spdIsNonGPS = false;
+static bool spdIsGPS    = false;
+static bool spdIsRoR    = false;
 static int16_t tcdSpeed       = -1;
 static int16_t oldTCDSpeed    = -2;
 static unsigned long lastTCDSchange = 0;
@@ -260,8 +257,8 @@ static uint32_t remote_codes[NUM_IR_KEYS][NUM_REM_TYPES] = {
 };
 
 #define INPUTLEN_MAX 6
-static char          inputBuffer[INPUTLEN_MAX + 2];
-static char          inputBackup[INPUTLEN_MAX + 2];
+static char          inputBuffer[INPUTLEN_MAX + 8];
+static char          inputBackup[INPUTLEN_MAX + 8];
 static int           inputIndex = 0;
 static bool          inputRecord = false;
 static unsigned long lastKeyPressed = 0;
@@ -284,7 +281,7 @@ bool                 IRLearning = false;
 static uint32_t      backupIRcodes[NUM_IR_KEYS];
 static int           IRLearnIndex = 0, IRLearnCount = 0;
 static unsigned long IRLearnNow;
-static bool          IRLwasActiveM, IRLwasActiveF;
+static bool          IRLwasActiveM;
 static unsigned long IRFBLearnNow;
 static bool          IRLearnBlink = false;
 static bool          triggerIRLN = false;
@@ -300,10 +297,14 @@ static bool          remHoldKey = false;
 uint16_t lastIRspeed = FC_SPD_IDLE;
 uint16_t lastPotspeed = FC_SPD_IDLE;
 
+static unsigned long pdsNow = 0;
+static int16_t       pdsSeg[3] = { 0 };
+
 // BTTF network
 #define BTTFN_VERSION              1
 #define BTTFN_SUP_MC            0x80
 #define BTTFN_SUP_ND            0x40
+#define BTTFN_SUP_DB            0x20
 #define BTTF_PACKET_SIZE          48
 #define BTTF_DEFAULT_LOCAL_PORT 1338
 #define BTTFN_POLL_INT          1100
@@ -333,6 +334,7 @@ uint16_t lastPotspeed = FC_SPD_IDLE;
 #define BTTFN_NOT_VSR_CMD  12
 #define BTTFN_NOT_SPD      15
 #define BTTFN_NOT_INFO     16
+#define BTTFN_NOT_PDS      17
 #define BTTFN_NOT_DATA     128  // bit only, not value
 #define BTTFN_REMCMD_KP_PING     4
 #define BTTFN_REMCMD_KP_KEY      5
@@ -354,6 +356,7 @@ uint16_t lastPotspeed = FC_SPD_IDLE;
 #define BTTFN_TCDI1_NM        0x0010
 #define BTTFN_TCDI2_BUSY      0x0001
 #define BTTFN_TCDI2_TIMEINFO  0x8000
+uint32_t             (*t)(uint8_t *, uint32_t, uint32_t);
 static const uint8_t BTTFUDPHD[4] = { 'B', 'T', 'T', 'F' };
 static bool          useBTTFN = false;
 static WiFiUDP       bttfUDP;
@@ -462,9 +465,9 @@ static void wakeup();
 
 static void showUserSignal(int num);
 
-static bool contFlux();
-static void play_volchg();
-static void volWasChanged(bool actualVol = true);
+bool        contFlux();
+
+static void play_dvolchg();
 static void waitAudioDone(bool withIR);
 
 static bool bttfn_connected();
@@ -472,6 +475,22 @@ static bool bttfn_trigger_tt();
 static bool bttfn_send_command(uint8_t cmd, uint8_t p1, uint8_t p2);
 static void bttfn_setup();
 static void bttfn_loop_quick();
+
+static void play_startup()
+{
+    if(evalBool(settings.playStartup)) {
+        play_file("/startup.mp3", PA_INTRMUS|PA_ALLOWSD);
+        append_flux(FLUX_START);
+        fcLEDs.SpecialSignal(FCSEQ_STARTUP);
+        fcLEDs.stop(false);
+        while(!fcLEDs.SpecialDone()) {
+             mydelay(20, false);
+        }
+    } else {
+        fcLEDs.stop(false);
+        play_flux(FLUX_START);
+    }
+}
 
 void main_boot()
 {
@@ -508,7 +527,7 @@ void main_setup()
     useTCDS = evalBool(settings.useTCDS);
     useNM = evalBool(settings.useNM);
     useFPO = evalBool(settings.useFPO);
-    bttfnTT = evalBool(settings.bttfnTT);
+    bttfnTT = true;
     k9refill = evalBool(settings.k9);
 
     skipttblanim = evalBool(settings.skipTTBLAnim);
@@ -521,8 +540,9 @@ void main_setup()
     if(playFLUX >= 3) {
         playFLUX = 3;
         fluxTimeout = FLUXM3_SECS*1000;
-    } else if(playFLUX == 2) 
+    } else if(playFLUX == 2) {
         fluxTimeout = FLUXM2_SECS*1000;
+    }
 
     // Swap "box light" <> "GPIO14"
     PLforBL = evalBool(settings.usePLforBL);
@@ -579,18 +599,21 @@ void main_setup()
     #ifdef FC_DBG
     Serial.println("Probing for audio data on SD");
     #endif
-    if(check_allow_CPA()) {
+    if(check_NSPA()) {
         showWaitSequence();
         fcBusy = 1;  // Force MP "off" state, if state happens to be sent
         if(prepare_install_sp()) {
+            int oldVol = aud_state.curVolume;
+            if(!oldVol) aud_state.curVolume = DEFAULT_VOLUME;
             play_file("/_installing.mp3", PA_ALLOWSD);
             waitAudioDone(false);
+            aud_state.curVolume = oldVol;
         }
         do_install_sp();
         // We never return here. The ESP is rebooted.
     }
 
-    if(!haveAudioFiles) {
+    if(!haveSoundPack) {
         #ifdef FC_DBG
         Serial.println("Matching sound pack not installed");
         #endif
@@ -661,15 +684,7 @@ void main_setup()
         boxLED.setDC(mbllArray[minBLL]);
     
         // Play startup
-        play_file("/startup.mp3", PA_INTRMUS|PA_ALLOWSD);
-        if(playFLUX) {
-            append_flux();
-        }
-        fcLEDs.SpecialSignal(FCSEQ_STARTUP);
-        fcLEDs.stop(false);
-        while(!fcLEDs.SpecialDone()) {
-             mydelay(20, false);
-        }
+        play_startup();
 
         ssRestartTimer();
 
@@ -734,15 +749,7 @@ void main_loop()
             boxLED.setDC(mbllArray[minBLL]);
 
             // Play startup
-            play_file("/startup.mp3", PA_INTRMUS|PA_ALLOWSD);
-            if(playFLUX) {
-                append_flux();
-            }
-            fcLEDs.SpecialSignal(FCSEQ_STARTUP);
-            fcLEDs.stop(false);
-            while(!fcLEDs.SpecialDone()) {
-                 mydelay(20, false);
-            }
+            play_startup();
 
             ssRestartTimer();
             ssActive = false;
@@ -892,8 +899,8 @@ void main_loop()
     if(isTTKeyHeld) {
         isTTKeyHeld = isTTKeyPressed = false;
         if(FPBUnitIsOn && !TTrunning) {
-            ssEnd(false); // No sound restart if user wants IR learning
             if(!IRLearning) {
+                ssEnd(false); // No sound restart if user wants IR learning
                 startIRLearn();
                 #ifdef FC_DBG
                 Serial.println("main_loop: IR learning started");
@@ -1096,8 +1103,8 @@ void main_loop()
                     } else {
                         fDone = true;
                         fcLEDs.setSpeed(TTSSpd);
-                        if(playFLUX) {
-                           append_flux();
+                        if(playTTsounds || (!mpActive && playFLUX == 1)) {
+                            append_flux(FLUX_START);
                         }
                     }
                 }
@@ -1245,8 +1252,8 @@ void main_loop()
                     } else {
                         fDone = true;
                         fcLEDs.setSpeed(TTSSpd);
-                        if(playFLUX) {
-                           append_flux();
+                        if(playTTsounds || (!mpActive && playFLUX == 1)) {
+                            append_flux(FLUX_START);
                         }
                     }
                 }
@@ -1284,9 +1291,12 @@ void main_loop()
     }
 
     // Wake up on RotEnc/Remote speed changes; on GPS only if old speed was <=0
+    // Note: This is leads to repeated wakeup()s during TCD's P2.
     if(tcdSpeed != oldTCDSpeed) {
-        if(FPBUnitIsOn && !TTrunning && !IRLearning && (spdIsNonGPS || oldTCDSpeed <= 0) && tcdSpeed >= 0) {
-            wakeup();
+        if(FPBUnitIsOn && !TTrunning && !IRLearning && tcdSpeed >= 0) {
+            if((spdIsGPS && oldTCDSpeed <= 0) || spdIsRoR) {
+                wakeup();
+            }
         }
         oldTCDSpeed = tcdSpeed;
     }
@@ -1294,6 +1304,8 @@ void main_loop()
     now = millis();
 
     // "Screen saver"
+    // IRLearning not checked here since timer is
+    // reset on every loop iteration.
     if(FPBUnitIsOn) {
         if(!TTrunning && !ssActive && ssDelay && (now - ssLastActivity > ssDelay)) {
             ssStart();
@@ -1323,6 +1335,8 @@ void main_loop()
             BTTFNstartPolling = millis();
             BTTFNstopGrowInt = false;
             BTTFNBootTO = true;
+            stop_seg(0); // Stop dialog segment
+            pdsNow = 0;
         }
     }
 
@@ -1355,16 +1369,34 @@ void main_loop()
             networkAlarm = false;
             if(evalBool(settings.playALsnd)) {
                 play_file("/alarm.mp3", PA_INTRMUS|PA_ALLOWSD|PA_DYNVOL);
-                if(FPBUnitIsOn && !ssActive && contFlux()) {
-                    append_flux();
+                if(FPBUnitIsOn) {
+                    append_flux(FLUX_CONTINUE);
                 }
             }
             // No special handling for !FPBUnitIsOn needed, when
             // special signal ends, it restores the old state
             fcLEDs.SpecialSignal(FCSEQ_ALARM);
-        } else if(networkUserSignal) {
-            showUserSignal(networkUserSignal);
-            networkUserSignal = 0;
+        } else {
+            showUserSignal(0);
+            showUserSignal(1);
+        }
+    }
+
+    if(pdsNow) {
+        pdsNow = 0;
+        if(!TTrunning && !IRLearning && FPBUnitIsOn) {
+            ssEnd(false);
+            if(!pdsSeg[0]) {
+                if(stop_seg(pdsSeg[1])) {
+                    append_flux(FLUX_CONTINUE);
+                }
+            } else {
+                uint32_t f = (pdsSeg[0] & 0x0100) ? PA_LOOP : 0;
+                float   vf = (float)((uint16_t)pdsSeg[0] >> 9) / 100.0f;
+                pdsSeg[0] &= 0x00ff; 
+                play_file((const char *)pdsSeg, f|PA_SCSEGS|PA_DCSEGS|PA_DIAGVOL|PA_INTRMUS, vf);
+                append_flux(FLUX_CONTINUE);
+            }
         }
     }
 }
@@ -1416,7 +1448,7 @@ static void timeTravel(bool TCDtriggered, uint16_t P0Dur, uint16_t P1Dur)
     // (regardless of whether they are playing sound immediately or not)
     if(playTTsounds) {
         if(mp_stop() || !playingFlux) {
-           play_flux();
+           play_flux(FLUX_START);
         }
         fluxTimer = false;  // Disable timer for tt phase 0
     }
@@ -1482,6 +1514,16 @@ static void timeTravel(bool TCDtriggered, uint16_t P0Dur, uint16_t P1Dur)
     // Let audio_loop take care of updating MP status
 }
 
+static void global_timetravel()
+{
+    if(TTrunning || IRLearning) return;
+
+    if(!bttfnTT || !bttfn_trigger_tt()) {
+        // P0/P1 parms ignored for stand-alone TT
+        timeTravel(false);
+    }
+}
+
 static int convertTCDSpeed(int16_t spd)
 {
     // Speeds 0-87 translate into fc LED speeds IDLE - 3; 88+ => 3 (2 reserved for tt)
@@ -1536,7 +1578,6 @@ static void startIRLearn()
     int16_t segList[2];
 
     IRLwasActiveM = mp_stop(true);
-    IRLwasActiveF = playingFlux;
     stopAudio();
     
     fcLEDs.stop(true);
@@ -1571,8 +1612,8 @@ static void endIRLearn(bool restore, bool reinstateSound)
     }
 
     if(reinstateSound) {
-        if(IRLwasActiveF && contFlux()) play_flux();
-        else if(IRLwasActiveM)          mp_play();
+        if(IRLwasActiveM) mp_play();
+        else              play_flux(FLUX_CONTINUE);
     }
 
     ir_remote.loop();     // Ignore IR received in the meantime
@@ -1627,8 +1668,8 @@ static int irrTri()
 
     fcBusy--;
 
-    if(wasActiveF && contFlux()) play_flux();
-    else if(wasActiveM)          mp_play();
+    if(wasActiveM)      mp_play();
+    else if(wasActiveF) play_flux(FLUX_CONTINUE);
     // Let audio_loop take care of updating MP status (if not playing at this point)
 
     ir_remote.loop(); // Flush IR afterwards
@@ -1654,19 +1695,19 @@ static void handleIRinput()
             IRLearnIndex++;
             IRLearnCount = 0;
             if(IRLearnIndex == NUM_IR_KEYS) {
-                fcLEDs.SpecialSignal(FCSEQ_LEARNDONE);
-                IRLearning = false;
                 saveIRKeys();
+                fcLEDs.SpecialSignal(FCSEQ_LEARNDONE);
                 while(!fcLEDs.SpecialDone()) {
                     mydelay(50, true);
                 }
+                endIRLearn(false);
             }
         } else {
             fcLEDs.SpecialSignal(FCSEQ_BADINP);
             while(!fcLEDs.SpecialDone()) {
                mydelay(50, true);
             }
-            IRLearning = false;
+            endIRLearn(true);
         }
         if(IRLearning) {
             int16_t segList[2];
@@ -1678,8 +1719,6 @@ static void handleIRinput()
             segList[1] = IRLearnCount ? 19 : IRLearnIndex;
             play_file((const char *)segList, PA_SCSEGS);
             IRLearnNow = millis();
-        } else {
-            endIRLearn(false);
         }
         return;
     }
@@ -1714,18 +1753,18 @@ static void recordKey(int key)
     }
 }
 
+/*
 static uint8_t read2digs(uint8_t idx)
 {
     return ((inputBuffer[idx] - '0') * 10) + (inputBuffer[idx+1] - '0');
 }
+*/
 
 void doKeySound(int key)
 {   
     if(!TTrunning || !playTTsounds) {
         if(play_key(key)) {
-            if(contFlux()) {
-                append_flux();
-            }
+            append_flux(FLUX_CONTINUE);
         }
     }
 }
@@ -1733,15 +1772,15 @@ void doKeySound(int key)
 void doStopKeySound()
 {
     if(stop_key()) {
-        if(contFlux()) {
-            play_flux();
+        if(!ssActive) {
+            play_flux(FLUX_CONTINUE);
         }
     }
 }
 
 static void doMPPlay()
 {
-    if(!TTrunning || !playTTsounds) { 
+    if(!TTrunning || !playTTsounds) {
         mp_play();
     }
 }
@@ -1749,8 +1788,8 @@ static void doMPPlay()
 static void doMPStop()
 {
     if(mp_stop()) {
-        if(!TTrunning && contFlux()) {
-            play_flux();
+        if(!TTrunning && !ssActive) {
+            play_flux(FLUX_CONTINUE);
         }
     }
 }
@@ -1871,10 +1910,7 @@ static void handleIRKey(int key)
     switch(key) {
     case 0:                           // 0: time travel
         if(irLocked) return;
-        if(!bttfnTT || !bttfn_trigger_tt()) {
-            // P0/P1 parms ignored for stand-alone TT
-            timeTravel(false);
-        }
+        global_timetravel();
         break;
     case 1:                           // 1: Play key1.mp3
         if(irLocked) return;
@@ -2026,10 +2062,8 @@ static void handleRemoteCommand()
         if(!command) return;
     }
 
-    // Don't start sound on command execution
-    ssEnd(false);
-    
-    ssRestartTimer();
+    // End screen-saver (with sound)
+    ssEnd();
 
     // Some translation
     if(command < 10) {
@@ -2071,28 +2105,8 @@ static void handleRemoteCommand()
 
     // Backup current IR input buffer
     memcpy(inputBackup, inputBuffer, sizeof(inputBuffer));
-      
-    if(command < 100) {
-  
-        sprintf(inputBuffer, "%02d", command);
-        
-    } else if(command < 1000) {
-      
-        sprintf(inputBuffer, "%03d", command);
 
-    } else if(command < 10000) {
-      
-        sprintf(inputBuffer, "%04d", command);
-        
-    } else if(command < 100000) {
-
-        sprintf(inputBuffer, "%05d", command);
-        
-    } else {
-      
-        sprintf(inputBuffer, "%06d", command);
-
-    }
+    sprintf(inputBuffer, "%d", command);
 
     doInpReaction = execute(false, injected);
 
@@ -2126,7 +2140,7 @@ static int execute(bool isIR, bool injected)
     int  doInpReaction = 0;
     bool isIRLocked = (isIR && !injected) ? irLocked : false;
     bool oldRestoreToFact = restoreToFact;
-    uint16_t temp;
+    int  cmd = atoi(inputBuffer);
     unsigned long now = millisNonZero();
 
     switch(strlen(inputBuffer)) {
@@ -2138,35 +2152,26 @@ static int execute(bool isIR, bool injected)
         break;
 
     case 2:
-        temp = atoi(inputBuffer);
-        if(temp >= 10 && temp <= 19) {            // *10-*19 Set idle pattern
+        if(cmd >= 10 && cmd <= 19) {              // *10-*19 Set idle pattern
             if(!isIRLocked) {
-                setFluxPattern(atoi(inputBuffer) - 10);
+                setFluxPattern(cmd - 10);
                 doInpReaction = 1;
             }
+        } else if(cmd >= 20 && cmd <= 23) {       // *20-*23 Flux sound mode
+            if(!isIRLocked) {
+                if(!TTrunning) {
+                    setFluxMode(cmd - 20);
+                    doInpReaction = 1;
+                } else doInpReaction = -1;
+            }
+        } else if(cmd >= 30 && cmd <= 33) {       // *30-*33: Set flux relative volume level
+            if(!isIRLocked) {
+                setFluxLevel(cmd - 30);
+                volWasChanged(false);
+                doInpReaction = TTrunning ? -1 : 1;
+            }
         } else {
-            switch(temp) {
-            case 20:                              // *20 Disable looped FLUX sound playback
-            case 21:                              // *21 Enable looped FLUX sound playback
-            case 22:                              // *22 Enable looped FLUX sound playback for 30 seconds
-            case 23:                              // *23 Enable looped FLUX sound playback for 60 seconds
-                if(!isIRLocked) {
-                    if(!TTrunning) {
-                        setFluxMode(temp - 20);
-                        doInpReaction = 1;
-                    } else doInpReaction = -1;
-                }
-                break;
-            case 30:                              // *30 - *34: Set flux relative volume level
-            case 31:
-            case 32:
-            case 33:
-                if(!isIRLocked) {
-                    setFluxLevel(temp - 30);
-                    volWasChanged(false);
-                    doInpReaction = TTrunning ? -1 : 1;
-                }
-                break;
+            switch(cmd) {
             case 62:                              // *62  enable/disable "positive IR feedback" on display
                 if(!isIRLocked) {
                     if(!TTrunning) {
@@ -2224,8 +2229,8 @@ static int execute(bool isIR, bool injected)
                     if(waitShown) endWaitSequence();
                     else doInpReaction = 1;
                     // Restart mp/flux if active before
-                    if(wasActiveF && contFlux()) play_flux();
-                    else if(wasActiveM)          mp_play();
+                    if(wasActiveM)      mp_play();
+                    else if(wasActiveF) play_flux(FLUX_CONTINUE);
                     if(waitShown) ir_remote.loop(); // Flush IR afterwards
                 } else {
                     doInpReaction = -1;
@@ -2250,9 +2255,7 @@ static int execute(bool isIR, bool injected)
             case 85:
                 if(!TTrunning && !isIRLocked) {
                     play_file("/fluxing.mp3", PA_INTRMUS, playFLUX ? fluxLevel : 1.0f);
-                    if(contFlux()) {
-                        append_flux();
-                    }
+                    append_flux(FLUX_CONTINUE);
                 }
                 break;
             case 90:                              // *90 say IP address
@@ -2271,6 +2274,8 @@ static int execute(bool isIR, bool injected)
                         stopAudio();
                         
                         flushDelayedSave();
+
+                        showWaitSequence();
                         
                         #ifdef HAVE_MQTT
                         // mp_stop(true) sends status, so no apparent need for this
@@ -2298,10 +2303,12 @@ static int execute(bool isIR, bool injected)
 
                         aud_state.curVolume = oldVol;
 
+                        endWaitSequence();
+
                         fcBusy--;
 
-                        if(wasActiveM) mp_play(); 
-                        else if(wasActiveF && contFlux()) play_flux();
+                        if(wasActiveM)      mp_play(); 
+                        else if(wasActiveF) play_flux(FLUX_CONTINUE);
                         // Let audio_loop take care of updating MP status (if not playing at this point)
 
                         ir_remote.loop(); // Flush IR afterwards
@@ -2339,8 +2346,8 @@ static int execute(bool isIR, bool injected)
             default:                              // *50 - *59 Set music folder number
                 if(!isIRLocked) {
                     if(!TTrunning) {
-                        if(inputBuffer[0] == '5' && haveSD) {                           
-                            doInpReaction = switchMusicFolder((uint8_t)inputBuffer[1] - '0');
+                        if(cmd >= 50 && cmd <= 59 && haveSD) {
+                            doInpReaction = switchMusicFolder(cmd - 50);
                         } else {
                             doInpReaction = -1;
                         }
@@ -2352,38 +2359,49 @@ static int execute(bool isIR, bool injected)
 
     case 3:
         if(!isIRLocked) {
-            temp = atoi(inputBuffer);
-            if(temp >= 300 && temp <= 399) {
-                temp -= 300;                              // *300-*320/*399: Set fixed volume level / enable knob
+            if(cmd >= 300 && cmd <= 399) {
+                cmd -= 300;                              // *300-*320/*399: Set fixed volume level / enable knob
                 doInpReaction = 1;
-                if(temp == 99) {
+                if(cmd == 99) {
                     aud_state.curVolume = 255;
                     volWasChanged();
-                } else if(temp <= VOL_LEVELS - 1) {
-                    aud_state.curVolume = temp;
+                    play_volchg();
+                } else if(cmd <= VOL_LEVELS - 1) {
+                    aud_state.curVolume = cmd;
                     volWasChanged();
+                    play_volchg();
                 } else {
                     doInpReaction = -1;
                 }
-            } else if(temp >= 400 && temp <= 404) {       // *400-*404 box light level
+            } else if(cmd >= 800 && cmd <= (800 + VOL_LEVELS - 1)) {
+                if(!TTrunning || !playTTsounds) {
+                    cmd -= 800;                         // *800-*820: Set dialog volume level
+                    doInpReaction = 1;
+                    if(dialogVol != cmd) {
+                        dialogVol = cmd;
+                        volWasChanged(false);
+                    }
+                    if(dialogVol > 0) play_dvolchg();
+                } else doInpReaction = -1;
+            } else if(cmd >= 400 && cmd <= 404) {       // *400-*404 box light level
                 if(!TTrunning) {
-                    minBLL = temp - 400;
+                    minBLL = cmd - 400;
                     boxLED.setDC(mbllArray[minBLL]);
                     bllchgnow = now;
                     storeBLLevel();
                     doInpReaction = 1;
                 } else doInpReaction = -1;
-            } else if(temp >= 501 && temp <= 509) {       // *501-*509 play keyX
+            } else if(cmd >= 501 && cmd <= 509) {       // *501-*509 play keyX
                 if(!TTrunning) {
-                    doKeySound(temp - 500);
+                    doKeySound(cmd - 500);
                     doInpReaction = 1;
                 } else doInpReaction = -1;
             } else {
                 if(!TTrunning) {
-                    switch(temp) {
+                    switch(cmd) {
                     case 222:                             // *222/*555 Disable/enable shuffle
                     case 555:
-                        mp_makeShuffle((temp == 555));
+                        mp_makeShuffle((cmd == 555));
                         if(haveMusic) {
                             doInpReaction = 1;
                         } else doInpReaction = -1;
@@ -2399,7 +2417,7 @@ static int execute(bool isIR, bool injected)
                         if(!injected) {
                             bool ocm = carMode;
                             doInpReaction = 1;        
-                            if(temp == 991) {
+                            if(cmd == 991) {
                                 if(*settings.cm_ssid) carMode = true;
                                 else doInpReaction = -1;
                             } else {
@@ -2425,13 +2443,12 @@ static int execute(bool isIR, bool injected)
         }
         break;
 
-    case 4:                                               // 1000 - 9999 MQTT commands
-        #ifdef HAVE_MQTT
+    case 4:                                               // 1000 - 9999 MQTT/DB commands
         if(!isIR && !injected) {
                   
-            temp = atoi(inputBuffer) - 1000;
+            cmd -= 1000;
             
-            switch(temp) {
+            switch(cmd) {
             case 0:
                 incIRSpeed();
                 break;
@@ -2443,17 +2460,15 @@ static int execute(bool isIR, bool injected)
                 break;
             case 3:
                 // Trigger stand-alone Time Travel
-                if(!TTrunning) {
-                    // P0/P1 parms ignored for stand-alone TT
-                    timeTravel(false);
-                }
+                // P0/P1 parms ignored for stand-alone TT
+                timeTravel(false);
                 break;
             case 5:
             case 6:
             case 7:
             case 8:
                 if(!TTrunning) {
-                    setFluxMode(temp - 5);
+                    setFluxMode(cmd - 5);
                 }
                 break;
             case 13: 
@@ -2471,33 +2486,30 @@ static int execute(bool isIR, bool injected)
             case 19:
                 doStopKeySound();
                 break;
-            case 21:
-                if(aud_state.curVolume != 255) {
-                    if(inc_vol()) {
-                        volWasChanged();
-                    }
-                    play_volchg();
-                } else doInpReaction = -11;
+            case 24:
+                #ifdef HAVE_MQTT
+                mp_sendStatus(1);
+                #endif
                 break;
-            case 22:
-                if(aud_state.curVolume != 255) {
-                    if(dec_vol()) {
-                        volWasChanged();
-                    }
-                    play_volchg();
-                } else doInpReaction = -11;
+            case 8999:
+                global_timetravel();
                 break;
             }
         }
-        #endif
 
         break;
         
     case 5:
         if(!isIRLocked) {
-            switch(atoi(inputBuffer)) {
+
+            bool temp = true;
+
+            switch(cmd) {
+            case 53280:
+                temp = false;
+                // fall through
             case 53281:
-                showUpdAvail = !showUpdAvail;
+                showUpdAvail = temp;
                 saveUpdAvail();
                 doInpReaction = 1;
                 break;
@@ -2520,15 +2532,15 @@ static int execute(bool isIR, bool injected)
 
     case 6:
         if(!isIRLocked) {
-            if(!TTrunning) {                          // *888xxx go to song #xxx
-                if(!strncmp(inputBuffer, "888", 3)) {
+            if(!TTrunning) {                                // *888xxx go to song #xxx
+                if(cmd / 1000 == 888) {
                     if(haveMusic) {
-                        int num = ((inputBuffer[3] - '0') * 100) + read2digs(4);
+                        int num = cmd - 888000;
                         num = mp_gotonum(num, true);
                         doInpReaction = 1;
                     } else doInpReaction = -1;
                 } else if(!injected) {
-                    if(!strncmp(inputBuffer, "12345", 5)) {
+                    if(cmd / 10 == 12345) {
                         bool reb = false;
                         switch(inputBuffer[5]) {
                         case '6':                           // *123456ok deletes FC-AP password (and reboots if applicable)
@@ -2543,6 +2555,8 @@ static int execute(bool isIR, bool injected)
                             doInpReaction = 1;
                             reb = deleteIpSettings();
                             break;
+                        default:
+                            doInpReaction = -1;
                         }
                         flushDelayedSave();
                         if(reb) {
@@ -2554,17 +2568,17 @@ static int execute(bool isIR, bool injected)
                             delay(1000);
                             esp_restart();
                         }
-                    } else if(!strcmp(inputBuffer, "654321")) {
+                    } else if(cmd == 654321) {
                         deleteIRKeys();                   // *654321ok deletes learned IR remote
                         for(int i = 0; i < NUM_IR_KEYS; i++) {
                             remote_codes[i][REM_KEYS_LEARNED] = 0;
                         }
                         doInpReaction = 1;
-                    } else if(!strcmp(inputBuffer, "987654")) {
+                    } else if(cmd == 987654) {
                         triggerIRLN = true;               // *987654ok initates IR learning
                         triggerIRLNNow = millis();
                         doInpReaction = 1;
-                    } else if(!strcmp(inputBuffer, "397159")) {
+                    } else if(cmd == 397159) {
                         if(!restoreToFact) {              // *397159ok restores factory defaults
                             restoreToFact = true;         // (needs to be entered twice)
                             doInpReaction = 1;
@@ -2732,7 +2746,7 @@ static int switchMusicFolder(uint8_t nmf, bool isSetup)
             endWaitSequence();
         }
         if(!isSetup) {
-            if(wasActive && contFlux()) play_flux();
+            if(wasActive) play_flux(FLUX_CONTINUE);
             ir_remote.loop(); // Flush IR afterwards
         }
 
@@ -2844,11 +2858,17 @@ void showCopyError()
 
 static void showUserSignal(int num)
 {
-    // num = 1 or 2
-    fcLEDs.SpecialSignal((num == 1) ? FCSEQ_USER1 : FCSEQ_USER2);
-    if(play_usersnd(num)) {
-        if(FPBUnitIsOn && !ssActive && contFlux()) {
-            append_flux();
+    // num = 0 or 1
+    if(networkUserSignal[num]) {
+        uint8_t cs = fcLEDs.getSpecialSignal();
+        if(cs != FCSEQ_USER1 && cs != FCSEQ_USER2 && cs != FCSEQ_ALARM) {
+            networkUserSignal[num]--;
+            fcLEDs.SpecialSignal(!num ? FCSEQ_USER1 : FCSEQ_USER2);
+            if(play_usersnd(num)) {
+                if(FPBUnitIsOn) {
+                    append_flux(FLUX_CONTINUE);
+                }
+            }
         }
     }
 }
@@ -2944,64 +2964,89 @@ static void ssEnd(bool doSound)
     fcLEDs.on();
     boxLED.setDC(mbllArray[minBLL]);
 
+    ssActive = false;
+
     if(doSound) {
         if(!mpActive) {
+            // Start Flux sound only if it should go permanently.
+            // Ending the screen saver is per-se no event where we
+            // start 30/60 flux mode.
+            // The parm to play_flux does not really matter.
             if(playFLUX == 1) {
-                play_flux();
+                play_flux(FLUX_START);
             }
         }
     }
+}
 
-    ssActive = false;
+bool ssIsActive()
+{
+    return ssActive;
 }
 
 static void prepareTT()
 {
-    ssEnd(false);
+    // Stop dialog segment
+    stop_seg(0);
 
-    // Start flux sound (if so configured; we also check
-    // playTTsounds and not only playFLUX, since we expect
-    // a timetravel, part of which is the flux sound), 
-    // but honor the configured timer; we don't know
-    // when (or if) the actual tt comes; the TCD will
-    // count up the speed in the meantime, but
-    // even the minimum of 30 seconds should always
-    // cover the gap.
-    if(playTTsounds && playFLUX) {
-        if(mp_stop() || !playingFlux) {
-           play_flux();
+    // From this point on, we consider the flux sound as
+    // member of "time travel sounds".
+
+    if(playTTsounds) {
+        // If we are to play TT sounds, we start the flux sound 
+        // and thereby stop the music player.
+        // If no flux sound is to be played, mp keeps running.
+        // (Flux sound has priority)
+        ssEnd(false);
+        if(playFLUX) {
+            if(mp_stop() || !playingFlux) {
+                // Start with timer restart as this
+                // is an event for 30/60 flux mode
+                play_flux(FLUX_START);
+            } else {
+                // Restart timer if already playing
+                startFluxTimer();
+            }
         }
-        startFluxTimer();
+    } else {
+        // We don't play TT sounds: End screen saver and
+        // start flux sound if to be played permanently,
+        // unless mp is active. In other words: We don't
+        // treat this as a 30/60 flux mode event.
+        // (mp has priority)
+        ssEnd();
     }
 }
 
 // Wakeup: Sent by TCD upon entering dest date,
-// return from tt, triggering delayed tt via ETT
-// For audio-visually synchronized behavior
+// return from tt, triggering delayed tt via ETT.
 // Also called when GPS/RotEnc/Remote speed is changed
 static void wakeup()
 {
-    // End screen saver
+    // Clear here since this is called from two
+    // places, no need to execute this twice
+    doWakeup = false;
+
+    // Wakeup is an event that triggers 30/60 flux mode.
+    // MP, if active, has priority however.
+    
+    // End screen saver (without sound)
     ssEnd(false);
 
-    // Start flux sound (if so configured)
-    // unless mp is active
+    // Start flux sound unless mp is active
+    // (mp has priority)
     if(!mpActive && playFLUX) {
         if(!playingFlux) {
-            // Don't interrupt ongoing sound, append it instead
+            // Don't interrupt ongoing sound, append it instead.
             if(checkAudioDone()) {
-                play_flux();
-            } else {
-                append_flux();
+                play_flux(FLUX_START);
+            } else if(!flux_pending()) {
+                append_flux(FLUX_START);
             }
         } else {
             startFluxTimer();
         }
     }
-
-    // Clear here since this is called from two
-    // places, no need to execute this twice
-    doWakeup = false;
 }
 
 // Flux sound mode
@@ -3014,27 +3059,27 @@ void setFluxMode(int mode)
     
     switch(mode) {
     case 0:
+        playFLUX = 0;
+        fluxTimer = false;
         if(playingFlux) {
             stopAudio();
         }
-        playFLUX = 0;
-        fluxTimer = false;
         break;
     case 1:
-        if(!mpActive && !ssActive) {
-            append_flux();
-        }
         playFLUX = 1;
         fluxTimer = false;
+        if(!mpActive && !playingFlux) {
+            append_flux(FLUX_START);
+        }
         break;
     case 2:
     case 3:
+        playFLUX = mode;
+        fluxTimeout = (mode == 2) ? FLUXM2_SECS*1000 : FLUXM3_SECS*1000;
         if(playingFlux) {
             fluxTimerNow = now;
             fluxTimer = true;
         }
-        playFLUX = mode;
-        fluxTimeout = (mode == 2) ? FLUXM2_SECS*1000 : FLUXM3_SECS*1000;
         break;
     }
 
@@ -3049,7 +3094,7 @@ void startFluxTimer()
     }
 }
 
-static bool contFlux()
+bool contFlux()
 {
     switch(playFLUX) {
     case 0:
@@ -3064,7 +3109,7 @@ static bool contFlux()
     return false;
 }
 
-static void volWasChanged(bool actualVol)
+void volWasChanged(bool actualVol)
 {
     volchgnow = millisNonZero();
     storeCurVolume();
@@ -3073,15 +3118,28 @@ static void volWasChanged(bool actualVol)
     #endif
 }
 
-static void play_volchg()
+void play_volchg()
 {
     if(playingFlux)
         return;
     if(mpActive)
         return;
-    if(checkMP3Running())
+    if(!audioFreeExpVolChg())
         return;
-    play_file("/volchg.mp3", PA_ALLOWSD);
+    play_file("/volchg.mp3", PA_VOLCHG|PA_ALLOWSD);
+}
+
+static void play_dvolchg()
+{
+    const int16_t segs[2] = { 1, 30 };
+
+    mp_stop(true);
+    stopAudio();
+                
+    play_file((const char *)segs, PA_SCSEGS|PA_DCSEGS|PA_DIAGVOL|PA_VOLCHG);
+    if(FPBUnitIsOn) {
+        append_flux(FLUX_CONTINUE);
+    }
 }
 
 static void waitAudioDone(bool withIR)
@@ -3147,13 +3205,18 @@ static bool check_packet(uint8_t *buf)
     return (buf[BTTF_PACKET_SIZE - 1] == a);
 }
 
-void addCmdQueue(uint32_t command)
+bool addCmdQueue(uint32_t command)
 {
-    if(!command) return;
+    if(!command) return false;
+
+    if(commandQueue[iCmdIdx])
+        return false;
 
     commandQueue[iCmdIdx] = command;
     iCmdIdx++;
     iCmdIdx &= 0x0f;
+
+    return true;
 }
 
 static void bttfn_eval_response(uint8_t *buf, bool checkCaps)
@@ -3173,7 +3236,15 @@ static void bttfn_eval_response(uint8_t *buf, bool checkCaps)
     if(buf[5] & 0x02) {
         tcdSpeed = (int16_t)(buf[18] | (buf[19] << 8));
         if(tcdSpeed > 88) tcdSpeed = 88;
-        spdIsNonGPS = !!(buf[26] & (0x80|0x20));    // Speed is from RotEnc or Remote
+        if(!(spdIsRoR = !!(buf[26] & (0x80|0x20)))) {    // Speed is from RotEnc or Remote
+            if((buf[31] & 0x80) && (buf[32] & 0x02)) {
+                spdIsGPS = !!(buf[34] & 0x01);
+            } else {
+                spdIsGPS = true;
+            }
+        } else {
+            spdIsGPS = false;
+        }
     }
 
     if(buf[5] & 0x10) {
@@ -3240,9 +3311,14 @@ static void handle_tcd_notification(uint8_t *buf)
     case BTTFN_NOT_SPD:
         seqCnt = GET32(buf, 12);
         if(seqCnt > bttfnTCDSeqCnt || seqCnt == 1) {
+            spdIsGPS = spdIsRoR =  false;
             switch(buf[8] | (buf[9] << 8)) {
             case BTTFN_SSRC_GPS:
-                spdIsNonGPS = false;
+                spdIsGPS = true;
+                break;
+            case BTTFN_SSRC_ROTENC:
+            case BTTFN_SSRC_REM:
+                spdIsRoR = true;
                 break;
             case BTTFN_SSRC_P1:
                 // If packets come out-of-order, we might
@@ -3252,7 +3328,7 @@ static void handle_tcd_notification(uint8_t *buf)
                 if(!TTrunning) return;
                 // fall through
             default:
-                spdIsNonGPS = true;
+                break;
             }
             tcdSpeed = (int16_t)(buf[6] | (buf[7] << 8));
             #ifdef FC_DBG_NET
@@ -3324,6 +3400,12 @@ static void handle_tcd_notification(uint8_t *buf)
             tcdIsBusy = !!(tcdi2 & BTTFN_TCDI2_BUSY);
             if(!remoteAllowed || tcdIsBusy) remMode = remHoldKey = false;
         }
+        break;
+    case BTTFN_NOT_PDS:
+        pdsNow = millisNonZero();
+        pdsSeg[0] = (int16_t)((buf[7] << 8) | buf[6]);
+        pdsSeg[1] = (int16_t)((buf[9] << 8) | buf[8]);
+        pdsSeg[2] = (int16_t)((buf[11] << 8) | buf[10]);
         break;
     }
 }
@@ -3457,9 +3539,10 @@ static void BTTFNPreparePacketTemplate()
 
     BTTFUDPTBuf[10+13] = BTTFN_TYPE_FLUX;
 
-    // Version, MC-marker, ND-marker
-    BTTFUDPTBuf[4] = BTTFN_VERSION | BTTFN_SUP_MC | BTTFN_SUP_ND;
-
+    // Version, MC-marker, ND-marker, DC-marker
+    BTTFUDPTBuf[4] = BTTFN_VERSION | BTTFN_SUP_MC | BTTFN_SUP_ND | BTTFN_SUP_DB;
+    BTTFUDPTBuf[39] = checkDC();
+    
     // Remote-ID
     SET32(BTTFUDPTBuf, 35, myRemID);                 
 }

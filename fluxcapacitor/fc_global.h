@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * CircuitSetup.us Flux Capacitor
- * (C) 2023-2026 Thomas Winischhofer (A10001986)
+ * (C) 2023-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Flux-Capacitor
  * https://fc.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -16,8 +16,8 @@
  ***                          Version Strings                          ***
  *************************************************************************/
 
-#define FC_VERSION       "V2.00"           // Do NOT change format.
-#define FC_VERSION_EXTRA "OCT182026"
+#define FC_VERSION       "V2.01"           // Do NOT change format.
+#define FC_VERSION_EXTRA "JAN012027"
 
 /*************************************************************************
  ***                           Miscellaneous                           ***
@@ -52,6 +52,8 @@
 #ifdef ESP_ARDUINO_VERSION_MAJOR
     #if ESP_ARDUINO_VERSION < ESP_ARDUINO_VERSION_VAL(2,0,8)
     #error "ESP-arduino >= 2.0.8 required"
+    #elif ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3,0,0)
+    #error "ESP-arduino 2.x required"
     #endif
 #endif
 #endif
