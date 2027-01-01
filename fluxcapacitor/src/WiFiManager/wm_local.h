@@ -7,7 +7,7 @@
 #define wm_local_h
 
 #define DEVNAME "FC"
-#define WEBFORMID "F"
+#define WEBFORMID 'F'
 
 #define WM_MDNS
 
@@ -24,6 +24,8 @@
 
 #define WM_FWPROT "FLUX"
 #define WM_FWPROTSP "FCA"
+
+#define WM_DASH
 
 //#define _A10001986_DBG
 //#define _A10001986_V_DBG
